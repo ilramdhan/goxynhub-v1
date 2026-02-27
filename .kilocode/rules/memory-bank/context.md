@@ -1,87 +1,126 @@
-# Active Context: Next.js Starter Template
+# Active Context: Dynamic Landing Page CMS — Monorepo
 
 ## Current State
 
-**Template Status**: ✅ Ready for development
+**Project Status**: ✅ Full monorepo scaffold complete — Backend focused, Frontend structure ready
 
-The template is a clean Next.js 16 starter with TypeScript and Tailwind CSS 4. It's ready for AI-assisted expansion to build any type of application.
+This is a production-ready monorepo for a **dynamic landing page CMS** with:
+- Go (Gin) backend API with full CMS capabilities
+- Next.js 15 frontend with admin panel
+- Supabase/PostgreSQL database with scalable schema
+- Docker Compose for local development
 
 ## Recently Completed
 
-- [x] Base Next.js 16 setup with App Router
-- [x] TypeScript configuration with strict mode
-- [x] Tailwind CSS 4 integration
-- [x] ESLint configuration
-- [x] Memory bank documentation
-- [x] Recipe system for common features
+- [x] Created comprehensive `README.md` with full architecture plan (BE + FE)
+- [x] Created `.rules.md` with development conventions for consistent AI-assisted development
+- [x] Set up monorepo structure: `apps/api/` (Go) + `apps/web/` (Next.js)
+- [x] Go backend with Gin framework — full layered architecture (handler → service → repository → domain)
+- [x] JWT auth system with access tokens (15min) + refresh tokens (7 days, HttpOnly cookie, token rotation)
+- [x] Database schema: `001_init.sql` (full ERD) + `002_seed.sql` (demo data)
+- [x] All domain models: User, Site, SiteSettings, Section, SectionItem, Media, Menu, MenuItem, AuditLog
+- [x] All repositories: User, RefreshToken, Site, SiteSettings, Section, SectionItem, Menu
+- [x] All services: Auth, Site, SiteSettings, Section, SectionItem
+- [x] All handlers: Auth, Site, Section (with router wiring)
+- [x] Middleware: JWT auth, role-based access, security headers, request size limit, structured logging
+- [x] Next.js frontend: types, API client (with token refresh interceptor), Zustand auth store
+- [x] Landing page section components: Hero, Features, About, Testimonials, Pricing, FAQ, CTA, Stats, Contact, Custom
+- [x] Admin panel: Login page, Dashboard, Sites list, AdminGuard, AdminSidebar
+- [x] Docker Compose + Dockerfiles for both services
+- [x] Makefile with developer shortcuts
 
 ## Current Structure
 
-| File/Directory | Purpose | Status |
-|----------------|---------|--------|
-| `src/app/page.tsx` | Home page | ✅ Ready |
-| `src/app/layout.tsx` | Root layout | ✅ Ready |
-| `src/app/globals.css` | Global styles | ✅ Ready |
-| `.kilocode/` | AI context & recipes | ✅ Ready |
-
-## Current Focus
-
-The template is ready. Next steps depend on user requirements:
-
-1. What type of application to build
-2. What features are needed
-3. Design/branding preferences
-
-## Quick Start Guide
-
-### To add a new page:
-
-Create a file at `src/app/[route]/page.tsx`:
-```tsx
-export default function NewPage() {
-  return <div>New page content</div>;
-}
+```
+/
+├── apps/
+│   ├── api/                    # Go backend (Gin)
+│   │   ├── cmd/server/main.go  # Entrypoint
+│   │   ├── internal/
+│   │   │   ├── config/         # Viper config
+│   │   │   ├── database/       # pgx pool
+│   │   │   ├── domain/         # Models + interfaces
+│   │   │   ├── handler/        # HTTP handlers + router
+│   │   │   ├── middleware/     # Auth, security, logger
+│   │   │   ├── repository/     # PostgreSQL data access
+│   │   │   ├── service/        # Business logic
+│   │   │   └── util/           # JWT, hash, ULID, response
+│   │   ├── migrations/         # SQL migrations
+│   │   └── Dockerfile
+│   │
+│   └── web/                    # Next.js 15 frontend
+│       ├── src/
+│       │   ├── app/
+│       │   │   ├── (public)/   # Landing page (SSR/ISR)
+│       │   │   └── admin/      # Admin panel (protected)
+│       │   ├── components/
+│       │   │   ├── landing/    # Section components
+│       │   │   └── admin/      # Admin components
+│       │   ├── lib/api/        # Typed API client
+│       │   ├── store/          # Zustand stores
+│       │   └── types/          # TypeScript types
+│       └── Dockerfile
+│
+├── README.md                   # Full project documentation
+├── .rules.md                   # Development conventions
+├── Makefile                    # Developer shortcuts
+└── docker-compose.yml
 ```
 
-### To add components:
+## Key Design Decisions
 
-Create `src/components/` directory and add components:
-```tsx
-// src/components/ui/Button.tsx
-export function Button({ children }: { children: React.ReactNode }) {
-  return <button className="px-4 py-2 bg-blue-600 text-white rounded">{children}</button>;
-}
-```
+### Backend
+- **ULID** for primary keys (sortable, URL-safe)
+- **Soft deletes** for sites, sections, users (deleted_at column)
+- **JSONB** columns for extensibility: `settings`, `extra_data`, `extra_meta`
+- **Token rotation** on refresh (old token revoked, new issued)
+- **Parameterized queries** only — no string concatenation
+- **Layered architecture**: handler → service → repository → domain interfaces
 
-### To add a database:
+### Frontend
+- **Access token in memory** (Zustand) — never localStorage
+- **Refresh token in HttpOnly cookie** — set by backend
+- **Automatic token refresh** via Axios interceptor
+- **ISR** for public landing page (revalidate: 60s)
+- **Server Components** by default, `"use client"` only when needed
 
-Follow `.kilocode/recipes/add-database.md`
+### Database (Supabase/PostgreSQL)
+- `section_type` enum — extensible via new migration
+- `site_settings` — all SEO/OG/Twitter/Analytics/Branding fields
+- `sections` + `section_items` — flexible content model
+- `audit_logs` — full admin action trail
+- `updated_at` triggers on all tables
 
-### To add API routes:
+## Next Steps (When Continuing)
 
-Create `src/app/api/[route]/route.ts`:
-```tsx
-import { NextResponse } from "next/server";
+1. **Run migrations** on Supabase:
+   ```bash
+   psql $DATABASE_URL -f apps/api/migrations/001_init.sql
+   psql $DATABASE_URL -f apps/api/migrations/002_seed.sql
+   ```
 
-export async function GET() {
-  return NextResponse.json({ message: "Hello" });
-}
-```
+2. **Install Go dependencies**:
+   ```bash
+   cd apps/api && go mod tidy
+   ```
 
-## Available Recipes
+3. **Install frontend dependencies**:
+   ```bash
+   cd apps/web && bun install
+   ```
 
-| Recipe | File | Use Case |
-|--------|------|----------|
-| Add Database | `.kilocode/recipes/add-database.md` | Data persistence with Drizzle + SQLite |
+4. **Add remaining admin pages**:
+   - `apps/web/src/app/admin/sites/[id]/page.tsx` — Site editor
+   - `apps/web/src/app/admin/sites/[id]/sections/page.tsx` — Sections manager
+   - `apps/web/src/app/admin/sites/[id]/settings/page.tsx` — SEO/OG settings editor
+   - `apps/web/src/app/admin/sites/new/page.tsx` — Create site form
 
-## Pending Improvements
+5. **Add user service** to backend (currently only auth service handles users)
 
-- [ ] Add more recipes (auth, email, etc.)
-- [ ] Add example components
-- [ ] Add testing setup recipe
+6. **Add media upload** endpoint and service
 
 ## Session History
 
 | Date | Changes |
 |------|---------|
-| Initial | Template created with base setup |
+| 2026-02-27 | Full monorepo scaffold: Go backend + Next.js frontend + DB migrations + Docker |

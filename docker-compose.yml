@@ -1,0 +1,59 @@
+version: '3.9'
+
+services:
+  # ============================================================
+  # Go API Backend
+  # ============================================================
+  api:
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile
+    container_name: landing-cms-api
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      - APP_ENV=development
+      - APP_PORT=8080
+      - DATABASE_URL=${DATABASE_URL}
+      - JWT_ACCESS_SECRET=${JWT_ACCESS_SECRET}
+      - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET}
+      - ALLOWED_ORIGINS=http://localhost:3000
+      - LOG_LEVEL=debug
+      - LOG_FORMAT=console
+      - COOKIE_SECURE=false
+      - COOKIE_DOMAIN=localhost
+    volumes:
+      - ./apps/api/.env:/app/.env:ro
+    networks:
+      - landing-cms-network
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/api/v1/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # ============================================================
+  # Next.js Frontend
+  # ============================================================
+  web:
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+    container_name: landing-cms-web
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8080
+      - API_URL=http://api:8080
+      - NEXT_PUBLIC_SITE_SLUG=demo
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - landing-cms-network
+
+networks:
+  landing-cms-network:
+    driver: bridge

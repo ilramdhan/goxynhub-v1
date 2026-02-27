@@ -1,41 +1,62 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# ============================================================
+# Monorepo .gitignore
+# ============================================================
 
-# dependencies
-/node_modules
-/.pnp
-.pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
+# Environment files
+.env
+.env.local
+.env.*.local
+apps/api/.env
+apps/web/.env.local
 
-# testing
-/coverage
+# ============================================================
+# Go
+# ============================================================
+apps/api/bin/
+apps/api/vendor/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
 
-# next.js
-/.next/
-/out/
+# ============================================================
+# Node / Next.js
+# ============================================================
+node_modules/
+apps/web/node_modules/
+apps/web/.next/
+apps/web/out/
+apps/web/.turbo/
 
-# production
-/build
+# Bun
+bun.lockb
 
-# misc
+# ============================================================
+# Docker
+# ============================================================
+.docker/
+
+# ============================================================
+# IDE
+# ============================================================
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
 .DS_Store
-*.pem
+Thumbs.db
 
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
+# ============================================================
+# Logs
+# ============================================================
+*.log
+logs/
 
-# env files (can opt-in for committing if needed)
-.env*
-
-# vercel
-.vercel
-
-# typescript
-*.tsbuildinfo
-next-env.d.ts
+# ============================================================
+# Build artifacts
+# ============================================================
+dist/
+build/
