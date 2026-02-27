@@ -1,6 +1,8 @@
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { SectionRenderer } from '@/components/landing/SectionRenderer';
+import { SiteHeader } from '@/components/landing/SiteHeader';
+import { SiteFooter } from '@/components/landing/SiteFooter';
 import type { Site } from '@/types/api';
 
 const SITE_SLUG = process.env.NEXT_PUBLIC_SITE_SLUG || 'demo';
@@ -68,18 +70,34 @@ export default async function HomePage() {
   }
 
   return (
-    <main>
-      {/* Custom body HTML injection */}
-      {site.settings?.custom_body_html && (
+    <>
+      {/* Custom head HTML injection */}
+      {site.settings?.custom_head_html && (
         <div
-          dangerouslySetInnerHTML={{ __html: site.settings.custom_body_html }}
+          dangerouslySetInnerHTML={{ __html: site.settings.custom_head_html }}
+          className="hidden"
         />
       )}
 
-      {/* Render sections */}
-      {site.sections?.map((section) => (
-        <SectionRenderer key={section.id} section={section} />
-      ))}
-    </main>
+      {/* Site Header with Navigation */}
+      <SiteHeader site={site} />
+
+      <main>
+        {/* Custom body HTML injection */}
+        {site.settings?.custom_body_html && (
+          <div
+            dangerouslySetInnerHTML={{ __html: site.settings.custom_body_html }}
+          />
+        )}
+
+        {/* Render sections */}
+        {site.sections?.map((section) => (
+          <SectionRenderer key={section.id} section={section} />
+        ))}
+      </main>
+
+      {/* Site Footer */}
+      <SiteFooter site={site} />
+    </>
   );
 }

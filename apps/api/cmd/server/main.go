@@ -64,13 +64,26 @@ func main() {
 	sectionRepo := repository.NewSectionRepository(db)
 	sectionItemRepo := repository.NewSectionItemRepository(db)
 	menuRepo := repository.NewMenuRepository(db)
+	menuItemRepo := repository.NewMenuItemRepository(db)
+	mediaRepo := repository.NewMediaRepository(db)
+	auditLogRepo := repository.NewAuditLogRepository(db)
+
+	// Storage base URL for media files
+	storageBase := cfg.App.StorageBaseURL
+	if storageBase == "" {
+		storageBase = fmt.Sprintf("http://localhost:%s/uploads", cfg.App.Port)
+	}
 
 	// Initialize services
 	authSvc := service.NewAuthService(userRepo, refreshTokenRepo, jwtManager, cfg.Security.BcryptCost, logger)
+	userSvc := service.NewUserService(userRepo, cfg.Security.BcryptCost, logger)
 	siteSvc := service.NewSiteService(siteRepo, siteSettingsRepo, sectionRepo, sectionItemRepo, menuRepo, logger)
 	siteSettingsSvc := service.NewSiteSettingsService(siteSettingsRepo, siteRepo, logger)
 	sectionSvc := service.NewSectionService(sectionRepo, siteRepo, logger)
 	sectionItemSvc := service.NewSectionItemService(sectionItemRepo, sectionRepo, logger)
+	mediaSvc := service.NewMediaService(mediaRepo, storageBase, logger)
+	menuSvc := service.NewMenuService(menuRepo, menuItemRepo, logger)
+	auditLogSvc := service.NewAuditLogService(auditLogRepo, logger)
 
 	// Initialize router
 	router := handler.NewRouter(handler.RouterDeps{
@@ -78,10 +91,14 @@ func main() {
 		Logger:              logger,
 		JWTManager:          jwtManager,
 		AuthService:         authSvc,
+		UserService:         userSvc,
 		SiteService:         siteSvc,
 		SiteSettingsService: siteSettingsSvc,
 		SectionService:      sectionSvc,
 		SectionItemService:  sectionItemSvc,
+		MediaService:        mediaSvc,
+		MenuService:         menuSvc,
+		AuditLogService:     auditLogSvc,
 	})
 
 	// Create HTTP server

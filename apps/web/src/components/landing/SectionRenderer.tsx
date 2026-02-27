@@ -8,6 +8,8 @@ import { FAQSection } from './FAQSection';
 import { CTASection } from './CTASection';
 import { StatsSection } from './StatsSection';
 import { ContactSection } from './ContactSection';
+import { GallerySection } from './GallerySection';
+import { TeamSection } from './TeamSection';
 import { CustomSection } from './CustomSection';
 
 interface SectionRendererProps {
@@ -43,6 +45,10 @@ export function SectionRenderer({ section }: SectionRendererProps) {
       return <StatsSection section={section} />;
     case 'contact':
       return <ContactSection section={section} />;
+    case 'gallery':
+      return <GallerySection section={section} />;
+    case 'team':
+      return <TeamSection section={section} />;
     case 'custom':
       return <CustomSection section={section} />;
     default:

@@ -8,7 +8,7 @@ import { authApi } from '@/lib/api/auth';
 const navItems = [
   { href: '/admin', label: 'Dashboard', icon: '🏠' },
   { href: '/admin/sites', label: 'Sites', icon: '🌐' },
-  { href: '/admin/media', label: 'Media', icon: '🖼️' },
+  { href: '/admin/media', label: 'Media Library', icon: '🖼️' },
   { href: '/admin/users', label: 'Users', icon: '👥' },
   { href: '/admin/audit-logs', label: 'Audit Logs', icon: '📋' },
 ];

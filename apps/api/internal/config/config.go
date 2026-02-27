@@ -21,9 +21,10 @@ type Config struct {
 }
 
 type AppConfig struct {
-	Env  string `mapstructure:"APP_ENV"`
-	Port string `mapstructure:"APP_PORT"`
-	Name string `mapstructure:"APP_NAME"`
+	Env            string `mapstructure:"APP_ENV"`
+	Port           string `mapstructure:"APP_PORT"`
+	Name           string `mapstructure:"APP_NAME"`
+	StorageBaseURL string `mapstructure:"STORAGE_BASE_URL"`
 }
 
 type DatabaseConfig struct {
@@ -105,9 +106,10 @@ func Load() (*Config, error) {
 
 	// App
 	cfg.App = AppConfig{
-		Env:  v.GetString("APP_ENV"),
-		Port: v.GetString("APP_PORT"),
-		Name: v.GetString("APP_NAME"),
+		Env:            v.GetString("APP_ENV"),
+		Port:           v.GetString("APP_PORT"),
+		Name:           v.GetString("APP_NAME"),
+		StorageBaseURL: v.GetString("STORAGE_BASE_URL"),
 	}
 
 	// Database

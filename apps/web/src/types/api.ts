@@ -201,6 +201,33 @@ export interface MenuItem {
   children?: MenuItem[];
 }
 
+export interface Media {
+  id: string;
+  uploaded_by: string;
+  file_name: string;
+  file_size: number;
+  mime_type: string;
+  url: string;
+  storage_path: string;
+  alt_text: string;
+  width: number;
+  height: number;
+  created_at: string;
+}
+
+export interface AuditLog {
+  id: string;
+  user_id: string;
+  action: string;
+  resource: string;
+  resource_id: string;
+  old_data: Record<string, unknown> | null;
+  new_data: Record<string, unknown> | null;
+  ip_address: string;
+  user_agent: string;
+  created_at: string;
+}
+
 // ============================================================
 // Request Types
 // ============================================================
